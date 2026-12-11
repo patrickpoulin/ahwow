@@ -79,3 +79,13 @@ export function download(filename: string, text: string, type = 'text/plain') {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+export const WOWHEAD = 'https://www.wowhead.com/forever';
+
+/**
+ * Link to an item. The href points at Wowhead so its tooltip script shows what the item does
+ * on hover; a click is caught in main.ts and opens our own item page instead.
+ */
+export function itemLink(id: number, name: string, q?: string): string {
+  return `<a href="${WOWHEAD}/item=${id}" data-item="${id}" class="${q ? qualityClass(q) : ''}">${esc(name)}</a>`;
+}

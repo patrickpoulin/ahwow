@@ -4,7 +4,7 @@ import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import { csvUrl, fetchItemHistory, type ItemHistory } from '../api';
 import { houseLabel, type Ctx } from '../app';
-import { ago, esc, money, moneyText, num, pct, qualityClass } from '../format';
+import { ago, esc, itemLink, money, moneyText, num, pct, qualityClass, WOWHEAD } from '../format';
 import { recipeProfit } from '../profit';
 
 const RANGES = [
@@ -30,7 +30,7 @@ export async function renderItem(el: HTMLElement, ctx: Ctx, id: number) {
       ${info?.icon ? `<img class="icon big" src="${esc(info.icon)}" alt="">` : ''}
       <div>
         <h2 class="${info ? qualityClass(info.q) : ''}">${esc(name)}</h2>
-        <p class="muted">${info ? `${esc(info.cls)} · ${esc(info.sub)} · vendor sells for ${money(info.sell)}` : ''}</p>
+        <p class="muted">${info ? `${esc(info.cls)} · ${esc(info.sub)} · vendor sells for ${money(info.sell)} · ` : ''}<a href="${WOWHEAD}/item=${id}" target="_blank" rel="noopener">What it does (Wowhead)</a></p>
       </div>
     </section>
     <section class="stats">
@@ -189,8 +189,8 @@ function renderRecipes(host: HTMLElement, ctx: Ctx, id: number) {
     `<table class="sub"><thead><tr><th>Recipe</th><th>Profession</th><th class="num">Cost</th><th class="num">Profit</th></tr></thead><tbody>${rows
       .map(
         (p) =>
-          `<tr><td>${p.recipe.item != null ? `<a href="#/item/${p.recipe.item}">${esc(p.name)}</a>` : esc(p.name)}</td><td>${esc(p.recipe.prof)}</td><td class="num">${
-            p.missing ? '<span class="muted">unpriced</span>' : money(p.cost)
+          `<tr><td>${p.recipe.item != null ? itemLink(p.recipe.item, p.name) : esc(p.name)}</td><td>${esc(p.recipe.prof)}</td><td class="num">${
+            p.missing ? `<span class="has-reagents muted" data-recipe="${p.recipe.id}">unpriced</span>` : `<span class="has-reagents" data-recipe="${p.recipe.id}">${money(p.cost)}</span>`
           }</td><td class="num">${money(p.profit)}</td></tr>`,
       )
       .join('')}</tbody></table>`;
