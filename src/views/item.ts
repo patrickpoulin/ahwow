@@ -6,6 +6,7 @@ import { csvUrl, fetchItemHistory, type ItemHistory } from '../api';
 import { houseLabel, type Ctx } from '../app';
 import { ago, esc, itemLink, money, moneyText, num, pct, qualityClass, WOWHEAD } from '../format';
 import { recipeProfit } from '../profit';
+import { fetchSellPrice } from '../wowhead';
 
 const RANGES = [
   { hours: 24, label: '24h' },
@@ -30,7 +31,7 @@ export async function renderItem(el: HTMLElement, ctx: Ctx, id: number) {
       ${info?.icon ? `<img class="icon big" src="${esc(info.icon)}" alt="">` : ''}
       <div>
         <h2 class="${info ? qualityClass(info.q) : ''}">${esc(name)}</h2>
-        <p class="muted">${info ? `${esc(info.cls)} · ${esc(info.sub)} · vendor sells for ${money(info.sell)} · ` : ''}<a href="${WOWHEAD}/item=${id}" target="_blank" rel="noopener">What it does (Wowhead)</a></p>
+        <p class="muted">${info ? `${esc(info.cls)} · ${esc(info.sub)} · vendor pays <span id="vsell">${money(info.sell)}</span> · ` : ''}<a href="${WOWHEAD}/item=${id}" target="_blank" rel="noopener">What it does (Wowhead)</a></p>
       </div>
     </section>
     <section class="stats">
@@ -65,6 +66,10 @@ export async function renderItem(el: HTMLElement, ctx: Ctx, id: number) {
   );
 
   renderRecipes(el.querySelector('#recipes')!, ctx, id);
+  fetchSellPrice(id).then((sell) => {
+    const span = el.querySelector('#vsell');
+    if (span && sell != null) span.innerHTML = sell ? money(sell) : 'nothing (can’t be sold)';
+  });
 
   let hist: ItemHistory;
   try {

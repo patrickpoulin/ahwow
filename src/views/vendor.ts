@@ -4,6 +4,9 @@ import type { Ctx } from '../app';
 import { vendorArbitrage, type ArbMode, type ArbRow } from '../arbitrage';
 import { download, esc, itemLink, money, num, pct, toCsv } from '../format';
 import { newState, renderTable, tableCsv, type Column } from '../table';
+import { fetchSellPrice, verifiedSell } from '../wowhead';
+
+const VERIFY_TOP = 60;
 
 const f = { mode: 'toAh' as ArbMode, q: '', minProfit: 0, minVol: 0, all: false };
 const t = newState('profit');
@@ -18,7 +21,7 @@ export function renderVendor(el: HTMLElement, ctx: Ctx) {
       <p>${
         toAh
           ? `Items a vendor sells that go for more in the Auction Hall at <b>${esc(ctx.market.house.name)}</b>. Profit is the cheapest listing minus the ${cutPct}% auction house cut, minus the vendor price. Listing deposits aren't included, and some vendor items have limited stock.`
-          : `Auctions listed below what a vendor pays for the item. Buy the cheapest auction and sell it to any vendor. Only the cheapest listing is checked: open an item to see how many units sit below the vendor price in its order book.`
+          : `Auctions listed below what a vendor pays for the item. Buy the cheapest auction and sell it to any vendor. The auction data's vendor prices are wrong for some items, so the top ${VERIFY_TOP} are checked against Wowhead (✓) and corrected. Unchecked prices are marked “?”. Only the cheapest listing is compared: open an item to see its order book.`
       }</p>
     </section>
     <section class="filters">
@@ -51,7 +54,17 @@ export function renderVendor(el: HTMLElement, ctx: Ctx) {
       : { key: 'buy', label: 'Cheapest auction', num: true, sort: (a) => a.buy, csv: (a) => a.buy, cell: (a) => money(a.buy) },
     toAh
       ? { key: 'ask', label: 'Cheapest auction', num: true, sort: (a) => a.row.ask, csv: (a) => a.row.ask, cell: (a) => money(a.row.ask) }
-      : { key: 'sell', label: 'Vendor pays', num: true, sort: (a) => a.sell, csv: (a) => a.sell, cell: (a) => money(a.sell) },
+      : {
+          key: 'sell',
+          label: 'Vendor pays',
+          num: true,
+          sort: (a) => a.sell,
+          csv: (a) => a.sell,
+          cell: (a) =>
+            `${money(a.sell)} ${
+              a.verified ? '<span class="pos" title="Checked against Wowhead">✓</span>' : '<span class="muted" title="Not yet checked against Wowhead">?</span>'
+            }`,
+        },
     ...(toAh
       ? [{ key: 'sell', label: `After ${cutPct}% cut`, num: true, sort: (a: ArbRow) => a.sell, csv: (a: ArbRow) => a.sell, cell: (a: ArbRow) => money(a.sell) }]
       : []),
@@ -63,7 +76,7 @@ export function renderVendor(el: HTMLElement, ctx: Ctx) {
 
   const filtered = () => {
     const q = f.q.toLowerCase();
-    return vendorArbitrage(ctx.market.rows, ctx.recipes, f.mode, ctx.opts.cut, f.all).filter(
+    return vendorArbitrage(ctx.market.rows, ctx.recipes, f.mode, ctx.opts.cut, f.all, verifiedSell).filter(
       (a) =>
         (!q || a.row.name.toLowerCase().includes(q)) &&
         (!f.minProfit || a.profit >= f.minProfit * 10000) &&
@@ -79,6 +92,7 @@ export function renderVendor(el: HTMLElement, ctx: Ctx) {
     });
   };
   draw();
+  if (!toAh) verify(el, filtered, draw);
 
   el.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -101,4 +115,26 @@ export function renderVendor(el: HTMLElement, ctx: Ctx) {
   el.querySelector('#v-csv')?.addEventListener('click', () =>
     download(`vendor-arbitrage-${f.mode}-${ctx.house.key}.csv`, toCsv(tableCsv(filtered(), cols)), 'text/csv'),
   );
+}
+
+/** Check the most profitable flips' vendor prices against Wowhead, redrawing as answers arrive. */
+function verify(el: HTMLElement, filtered: () => ArbRow[], draw: () => void, round = 0) {
+  const todo = filtered()
+    .filter((a) => !a.verified)
+    .sort((a, b) => b.profit - a.profit)
+    .slice(0, VERIFY_TOP);
+  if (!todo.length || round > 5) return;
+  let timer = 0;
+  const live = () => el.isConnected && f.mode === 'toVendor';
+  const redraw = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => live() && draw(), 150);
+  };
+  let done = 0;
+  for (const a of todo)
+    fetchSellPrice(a.row.id).then(() => {
+      redraw();
+      // Corrections can move unchecked rows into the top: keep going until the top is all checked.
+      if (++done === todo.length && live()) verify(el, filtered, draw, round + 1);
+    });
 }
