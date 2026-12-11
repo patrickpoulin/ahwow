@@ -27,3 +27,14 @@ describe('vendorArbitrage', () => {
     expect(r.map((a) => [a.row.id, a.buy, a.sell, a.profit])).toEqual([[3, 20, 30, 10]]);
   });
 });
+
+describe('vendor sell price corrections', () => {
+  it('uses a checked price over the data and drops flips it disproves', () => {
+    const r = vendorArbitrage(market, data, 'toVendor', 0.05, false, (id) => (id === 3 ? 15 : undefined));
+    expect(r).toEqual([]);
+    const all = vendorArbitrage(market, data, 'toVendor', 0.05, true, (id) => (id === 3 ? 15 : undefined));
+    const three = all.find((a) => a.row.id === 3)!;
+    expect(three).toMatchObject({ sell: 15, profit: -5, verified: true });
+    expect(all.find((a) => a.row.id === 1)!.verified).toBe(false);
+  });
+});

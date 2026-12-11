@@ -10,6 +10,7 @@ export interface ArbRow {
   sell: number; // copper per unit you get back (after the AH cut when selling on the AH)
   profit: number; // per unit
   margin: number; // profit / buy
+  verified: boolean; // sell price confirmed by an override source
 }
 
 /**
@@ -23,6 +24,8 @@ export function vendorArbitrage(
   mode: ArbMode,
   cut: number,
   all = false,
+  /** Checked vendor sell prices (e.g. from Wowhead) that replace the data's own. */
+  sellOverride?: (id: number) => number | undefined,
 ): ArbRow[] {
   const out: ArbRow[] = [];
   for (const row of market.values()) {
@@ -35,13 +38,15 @@ export function vendorArbitrage(
       buy = vendor;
       sell = Math.floor(row.ask * (1 - cut));
     } else {
-      if (!row.sell || row.sell <= 0) continue;
+      const vendorPays = sellOverride?.(row.id) ?? row.sell;
+      if (!vendorPays || vendorPays <= 0) continue;
       buy = row.ask;
-      sell = row.sell;
+      sell = vendorPays;
     }
     const profit = sell - buy;
     if (!all && profit <= 0) continue;
-    out.push({ row, buy, sell, profit, margin: profit / buy });
+    const verified = mode === 'toVendor' && sellOverride?.(row.id) !== undefined;
+    out.push({ row, buy, sell, profit, margin: profit / buy, verified });
   }
   return out;
 }
