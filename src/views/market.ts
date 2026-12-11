@@ -21,7 +21,7 @@ export function renderMarket(el: HTMLElement, ctx: Ctx) {
 
   el.innerHTML = `
     <section class="intro">
-      <h2>Market</h2>
+      <h2>Auction Hall</h2>
       <p>Every item listed at <b>${esc(ctx.market.house.name)}</b> in the latest snapshot. “Sold/24h” is estimated from snapshot changes, so treat it as a floor. Click an item for its price history.</p>
     </section>
     <section class="filters">

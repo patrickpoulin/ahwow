@@ -17,8 +17,8 @@ function route(): Route {
   const h = location.hash.replace(/^#\/?/, '');
   const [name, arg] = h.split('/');
   if (name === 'item' && Number(arg)) return { name: 'item', id: Number(arg) };
-  if (name === 'mine' || name === 'market' || name === 'settings') return { name };
-  return { name: 'profit' };
+  if (name === 'mine' || name === 'profit' || name === 'settings') return { name };
+  return { name: 'market' };
 }
 
 function setNav(r: Route) {
@@ -39,9 +39,9 @@ function showStatus(ctx: Ctx | null) {
   });
 }
 
-function goProfit() {
-  if (route().name === 'profit') render();
-  else location.hash = '#/profit';
+function goHome() {
+  if (route().name === 'market') render();
+  else location.hash = '#/market';
 }
 
 let seq = 0;
@@ -54,7 +54,7 @@ async function render(force = false) {
     if (r.name === 'settings') {
       const houses = await loadHouses();
       if (my !== seq) return;
-      renderSettings(main, houses, goProfit);
+      renderSettings(main, houses, goHome);
       try {
         showStatus(await loadCtx());
       } catch {
@@ -75,7 +75,7 @@ async function render(force = false) {
     if (e instanceof NoHouseError) {
       const houses = await loadHouses();
       showStatus(null);
-      renderSettings(main, houses, goProfit, true);
+      renderSettings(main, houses, goHome, true);
       return;
     }
     main.innerHTML = `<section class="card error"><h3>Couldn't load the data</h3><p>${esc((e as Error).message)}</p>
