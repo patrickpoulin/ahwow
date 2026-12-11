@@ -7,17 +7,18 @@ import { renderItem } from './views/item';
 import { renderMarket } from './views/market';
 import { renderProfit } from './views/profit';
 import { renderSettings } from './views/settings';
+import { renderVendor } from './views/vendor';
 
 const main = document.querySelector<HTMLElement>('#view')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 
-type Route = { name: 'profit' | 'mine' | 'market' | 'settings' } | { name: 'item'; id: number };
+type Route = { name: 'profit' | 'mine' | 'market' | 'vendor' | 'settings' } | { name: 'item'; id: number };
 
 function route(): Route {
   const h = location.hash.replace(/^#\/?/, '');
   const [name, arg] = h.split('/');
   if (name === 'item' && Number(arg)) return { name: 'item', id: Number(arg) };
-  if (name === 'mine' || name === 'profit' || name === 'settings') return { name };
+  if (name === 'mine' || name === 'profit' || name === 'vendor' || name === 'settings') return { name };
   return { name: 'market' };
 }
 
@@ -69,6 +70,7 @@ async function render(force = false) {
     if (r.name === 'profit') renderProfit(main, ctx, false);
     else if (r.name === 'mine') renderProfit(main, ctx, true);
     else if (r.name === 'market') renderMarket(main, ctx);
+    else if (r.name === 'vendor') renderVendor(main, ctx);
     else if (r.name === 'item') await renderItem(main, ctx, r.id);
   } catch (e) {
     if (my !== seq) return;

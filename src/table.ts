@@ -69,7 +69,7 @@ export function renderTable<T>(
     sorted.length > shown.length
       ? `<button class="more">Show ${Math.min(PAGE, sorted.length - shown.length)} more (${sorted.length - shown.length} hidden)</button>`
       : '';
-  host.innerHTML = `<div class="count">${sorted.length.toLocaleString()} rows</div><div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${more}`;
+  host.innerHTML = `<div class="count">${sorted.length.toLocaleString()} ${sorted.length === 1 ? "row" : "rows"}</div><div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${more}`;
 
   host.querySelectorAll<HTMLElement>('th[data-sort]').forEach((th) => {
     const key = th.dataset.sort;

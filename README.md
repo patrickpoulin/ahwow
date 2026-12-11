@@ -9,6 +9,7 @@ It runs entirely in your browser. There is no server and no account: prices come
 - **Crafting Profit**: every recipe priced at your auction house. Reagent cost uses the cheaper of the auction house or a vendor. Sale price is the cheapest (or median) listing minus the auction house cut (5% at Alliance and Horde, 15% at Blackwater, adjustable). Click a row to see each reagent.
 - **My Recipes**: star the recipes you know and see just those, best profit first. Export and import a JSON file to back them up or move them to another computer.
 - **Auction Hall** (home page): every listed item, filterable by name, type, quality, price and estimated sales, with a 24h sparkline.
+- **Vendor Arbitrage**: items a vendor sells that go for more in the Auction Hall (after the cut), and auctions listed below what a vendor pays for them.
 - **Item page**: hourly price and sales for 24h, 7 days or 30 days, daily price history going back to the start, the order book, the same item at other houses, and the recipes that make or use it.
 - CSV download on every table.
 
@@ -36,7 +37,7 @@ Pushes to `main` build and publish to GitHub Pages through `.github/workflows/de
 | `src/api.ts` | API client, response types, IndexedDB caching |
 | `src/profit.ts` | Crafting cost and profit math (pure, unit tested) |
 | `src/store.ts` | Settings and My recipes in localStorage, plus export/import |
-| `src/views/*` | The four pages: profit, market, item, settings |
+| `src/views/*` | The pages: Auction Hall, Crafting Profit / My Recipes, Vendor Arbitrage, item, settings |
 | `src/table.ts` | Sortable, paged tables |
 
 ## Credits
