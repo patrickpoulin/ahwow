@@ -88,19 +88,20 @@ input[type='search'] { width: 200px; }
 
 .count { color: var(--muted); font-size: 12px; margin: 6px 2px; }
 .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-table { border-collapse: collapse; width: 100%; }
-th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
-th.sortable { cursor: pointer; user-select: none; }
-th.active { color: var(--text); }
+/* Scoped to main so these don't leak into Wowhead's tooltips (appended to <body>). */
+main table { border-collapse: collapse; width: 100%; }
+main th, main td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+main th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+main th.sortable { cursor: pointer; user-select: none; }
+main th.active { color: var(--text); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.clickable { cursor: pointer; }
 tr.clickable:hover td, tr.open td { background: var(--panel2); }
 tr.drill > td { background: var(--panel2); padding: 4px 10px 12px; }
 td.empty { text-align: center; color: var(--muted); padding: 30px; white-space: normal; }
-table.sub { width: auto; min-width: 420px; }
-table.sub th { background: transparent; position: static; }
-table.sub tfoot td { border-bottom: none; }
+main table.sub { width: auto; min-width: 420px; }
+main table.sub th { background: transparent; position: static; }
+main table.sub tfoot td { border-bottom: none; }
 button.more { display: block; margin: 10px auto; }
 
 .icon { width: 18px; height: 18px; border-radius: 3px; vertical-align: -4px; margin-right: 6px; }
@@ -158,6 +159,6 @@ button.more { display: block; margin: 10px auto; }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); font-size: 13px; max-width: 420px;
 }
 .reagent-card .rc-title { font-weight: 600; margin-bottom: 4px; white-space: nowrap; }
-.reagent-card table { width: auto; }
-.reagent-card td { padding: 2px 6px; border: none; }
+.reagent-card table { width: auto; border-collapse: collapse; }
+.reagent-card td { padding: 2px 6px; border: none; white-space: nowrap; }
 .reagent-card .rc-total td { border-top: 1px solid var(--line); font-weight: 600; }
