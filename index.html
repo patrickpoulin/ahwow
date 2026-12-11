@@ -21,8 +21,13 @@
     <main id="view"></main>
     <footer>
       Data from <a href="https://auctionhouse.tk.gg/" target="_blank" rel="noopener">auctionhouse.tk.gg</a>, derived from Blizzard's Battle.net API.
-      Sales volumes are estimates. Not affiliated with Blizzard Entertainment.
+      Item tooltips from <a href="https://www.wowhead.com/forever" target="_blank" rel="noopener">Wowhead</a>. Sales volumes are estimates. Not affiliated with Blizzard Entertainment.
     </footer>
+    <script>
+      // Wowhead hover tooltips for item links (https://www.wowhead.com/tooltips).
+      const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: true };
+    </script>
+    <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

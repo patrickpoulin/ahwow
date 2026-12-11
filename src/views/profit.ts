@@ -1,7 +1,7 @@
 // Crafting profit table. Also powers "My recipes" (mineOnly).
 
 import type { Ctx } from '../app';
-import { download, esc, money, num, pct, qualityClass, toCsv } from '../format';
+import { download, esc, itemLink as link, money, num, pct, toCsv } from '../format';
 import { allProfits, type RecipeProfit } from '../profit';
 import { store } from '../store';
 import { newState, renderTable, tableCsv, type Column, type TableState } from '../table';
@@ -18,8 +18,7 @@ interface Filters {
 const memory: Record<string, { f: Filters; t: TableState; open: Set<number> }> = {};
 
 function itemLink(id: number | null, name: string, q?: string) {
-  if (id == null) return esc(name);
-  return `<a href="#/item/${id}" class="${q ? qualityClass(q) : ''}">${esc(name)}</a>`;
+  return id == null ? esc(name) : link(id, name, q);
 }
 
 export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
@@ -87,7 +86,7 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
         const icon = row?.icon ?? info?.icon;
         return `${icon ? `<img class="icon" src="${esc(icon)}" alt="" loading="lazy">` : ''}${itemLink(p.recipe.item, p.name, row?.q ?? info?.q)}${
           p.recipe.qty > 1 ? ` <span class="muted">×${p.recipe.qty}</span>` : ''
-        }${p.gear ? ' <span class="tag" title="Gear sells one at a time; sales numbers are rough estimates">gear</span>' : ''}`;
+        } <span class="craft" data-recipe="${p.recipe.id}" aria-label="Reagents">⚒</span>${p.gear ? ' <span class="tag" title="Gear sells one at a time; sales numbers are rough estimates">gear</span>' : ''}`;
       },
     },
     { key: 'prof', label: 'Profession', sort: (p) => p.recipe.prof, csv: (p) => p.recipe.prof, cell: (p) => esc(p.recipe.prof) },
@@ -98,7 +97,8 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
       num: true,
       sort: (p) => p.cost,
       csv: (p) => p.cost,
-      cell: (p) => (p.missing ? `<span class="muted" title="${p.missing} reagent(s) have no price">${p.missing} unpriced</span>` : money(p.cost)),
+      cell: (p) =>
+        `<span class="has-reagents" data-recipe="${p.recipe.id}">${p.missing ? `<span class="muted">${p.missing} unpriced</span>` : money(p.cost)}</span>`,
     },
     {
       key: 'sale',

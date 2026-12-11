@@ -1,6 +1,7 @@
 import './style.css';
 import { houseLabel, invalidateMarket, loadCtx, loadHouses, NoHouseError, type Ctx } from './app';
 import { ago, esc } from './format';
+import { initReagentCards, setReagentCtx } from './reagents';
 import { store } from './store';
 import { renderItem } from './views/item';
 import { renderMarket } from './views/market';
@@ -63,6 +64,7 @@ async function render(force = false) {
     }
     const ctx = await loadCtx(force);
     if (my !== seq) return;
+    setReagentCtx(ctx);
     showStatus(ctx);
     if (r.name === 'profit') renderProfit(main, ctx, false);
     else if (r.name === 'mine') renderProfit(main, ctx, true);
@@ -81,6 +83,15 @@ async function render(force = false) {
     main.querySelector('#retry')?.addEventListener('click', () => render(true));
   }
 }
+
+// Item links point at Wowhead (for its hover tooltips); a plain click opens our own item page.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-item]');
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  location.hash = `#/item/${a.dataset.item}`;
+});
+initReagentCards();
 
 window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0);

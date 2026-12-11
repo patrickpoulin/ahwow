@@ -148,3 +148,16 @@ button.more { display: block; margin: 10px auto; }
 .add-results div { padding: 8px 10px; }
 .flash { padding: 8px 12px; margin-bottom: 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--pos); }
 .flash.bad { border-color: var(--neg); }
+
+.craft { cursor: help; color: var(--muted); font-size: 12px; margin-left: 2px; }
+.craft:hover { color: var(--accent); }
+.has-reagents { cursor: help; border-bottom: 1px dotted var(--muted); }
+.reagent-card {
+  position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); font-size: 13px; max-width: 420px;
+}
+.reagent-card .rc-title { font-weight: 600; margin-bottom: 4px; white-space: nowrap; }
+.reagent-card table { width: auto; }
+.reagent-card td { padding: 2px 6px; border: none; }
+.reagent-card .rc-total td { border-top: 1px solid var(--line); font-weight: 600; }

@@ -2,7 +2,7 @@
 
 import type { MarketRow } from '../api';
 import type { Ctx } from '../app';
-import { download, esc, money, num, pct, qualityClass, sparkline, toCsv } from '../format';
+import { download, esc, itemLink, money, num, pct, sparkline, toCsv } from '../format';
 import { newState, renderTable, tableCsv, type Column } from '../table';
 
 const QUALITIES = ['POOR', 'COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
@@ -50,7 +50,9 @@ export function renderMarket(el: HTMLElement, ctx: Ctx) {
       sort: (r) => r.name,
       csv: (r) => r.name,
       cell: (r) =>
-        `${r.icon ? `<img class="icon" src="${esc(r.icon)}" alt="" loading="lazy">` : ''}<a href="#/item/${r.id}" class="${qualityClass(r.q)}">${esc(r.name)}</a>${
+        `${r.icon ? `<img class="icon" src="${esc(r.icon)}" alt="" loading="lazy">` : ''}${itemLink(r.id, r.name, r.q)}${
+          ctx.makes.has(r.id) ? ` <span class="craft" data-recipe="${ctx.makes.get(r.id)![0]}" aria-label="Reagents">⚒</span>` : ''
+        }${
           r.gear ? ' <span class="tag" title="Sales of gear are rough estimates">gear</span>' : ''
         }`,
     },
