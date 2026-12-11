@@ -1,6 +1,7 @@
 // Settings: choose the auction house, the AH cut, and the price basis. Also backup/restore.
 
 import type { House } from '../api';
+import { RULESETS, rulesetName } from '../app';
 import { download, esc } from '../format';
 import { defaultCut } from '../profit';
 import { store } from '../store';
@@ -11,20 +12,26 @@ const FACTIONS: [string, string][] = [
   ['neutral', 'Blackwater (neutral)'],
 ];
 
-/** Region / server group / faction pickers that resolve to one house key. */
+/** Region / ruleset / faction pickers that resolve to one house key. */
 export function housePicker(houses: House[], current: string | null): string {
-  const cur = houses.find((h) => h.key === current) ?? houses.find((h) => h.region === 'us') ?? houses[0];
+  const cur = houses.find((h) => h.key === current) ?? houses.find((h) => h.region === 'us' && h.grp === RULESETS[0].grp) ?? houses[0];
   const regions = [...new Set(houses.map((h) => h.region))];
-  const groups = [...new Map(houses.filter((h) => h.region === cur.region).map((h) => [`${h.ruleset}:${h.grp}`, h])).values()];
+  const inRegion = houses.filter((h) => h.region === cur.region);
+  const order = (h: House) => {
+    const i = RULESETS.findIndex((r) => r.grp === h.grp);
+    return i < 0 ? 99 : i;
+  };
+  const groups = [...new Map(inRegion.map((h) => [`${h.ruleset}:${h.grp}`, h])).values()].sort((a, b) => order(a) - order(b));
+  const launched = (h: House) => inRegion.some((x) => x.grp === h.grp && x.ruleset === h.ruleset && x.listings > 0);
   return `
     <div class="picker">
       <label>Region <select data-pick="region">${regions
         .map((r) => `<option value="${r}" ${r === cur.region ? 'selected' : ''}>${r.toUpperCase()}</option>`)
         .join('')}</select></label>
-      <label>Server group <select data-pick="grp">${groups
+      <label>Ruleset <select data-pick="grp">${groups
         .map(
           (h) =>
-            `<option value="${h.ruleset}:${h.grp}" ${h.ruleset === cur.ruleset && h.grp === cur.grp ? 'selected' : ''}>${esc(h.ruleset_name)} ${h.grp}</option>`,
+            `<option value="${h.ruleset}:${h.grp}" ${h.ruleset === cur.ruleset && h.grp === cur.grp ? 'selected' : ''}${launched(h) ? '' : ' disabled'}>${esc(rulesetName(h))}${launched(h) ? '' : ' (not launched)'}</option>`,
         )
         .join('')}</select></label>
       <label>Faction <select data-pick="faction">${FACTIONS.map(
