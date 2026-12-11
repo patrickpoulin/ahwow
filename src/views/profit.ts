@@ -37,8 +37,8 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
     <section class="intro">
       ${
         mineOnly
-          ? `<h2>My recipes</h2>
-             <p>The recipes you know, priced at <b>${esc(ctx.market.house.name)}</b> right now. Star recipes here or in the Crafting profit tab. Saved in this browser only: use Export to back them up or move them to another computer.</p>
+          ? `<h2>My Recipes</h2>
+             <p>The recipes you know, priced at <b>${esc(ctx.market.house.name)}</b> right now. Star recipes here or in the Crafting Profit tab. Saved in this browser only: use Export to back them up or move them to another computer.</p>
              <div class="row">
                <div class="add">
                  <input id="add-q" type="search" placeholder="Add a recipe: type its name…" autocomplete="off">
@@ -47,7 +47,7 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
                <button id="export">Export</button>
                <label class="button">Import<input id="import" type="file" accept="application/json,.json" hidden></label>
              </div>`
-          : `<h2>Crafting profit</h2>
+          : `<h2>Crafting Profit</h2>
              <p>Every recipe, priced at <b>${esc(ctx.market.house.name)}</b>. Reagents use the cheaper of the auction house or a vendor. Sale price is the ${
                ctx.opts.basis === 'ask' ? 'cheapest listing' : 'median listing'
              } minus the ${cutPct}% auction house cut. Click a row to see its reagents.</p>`
@@ -69,11 +69,11 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
     {
       key: 'star',
       label: '★',
-      title: 'Save to My recipes',
+      title: 'Save to My Recipes',
       cell: (p) =>
         `<button class="star ${store.isMine(p.recipe.id) ? 'on' : ''}" data-star="${p.recipe.id}" title="${
           store.isMine(p.recipe.id) ? 'Remove from' : 'Add to'
-        } My recipes">${store.isMine(p.recipe.id) ? '★' : '☆'}</button>`,
+        } My Recipes">${store.isMine(p.recipe.id) ? '★' : '☆'}</button>`,
     },
     {
       key: 'name',
@@ -169,7 +169,7 @@ export function renderProfit(el: HTMLElement, ctx: Ctx, mineOnly: boolean) {
     renderTable(tbl, rows, cols, t, {
       rowAttrs: (p) => `data-id="${p.recipe.id}" class="clickable${open.has(p.recipe.id) ? ' open' : ''}"`,
       after: drill,
-      empty: mineOnly && !store.get().myRecipes.length ? 'No saved recipes yet. Use the box above or the ☆ in the Crafting profit tab.' : undefined,
+      empty: mineOnly && !store.get().myRecipes.length ? 'No saved recipes yet. Use the box above or the ☆ in the Crafting Profit tab.' : undefined,
       onChange: draw,
     });
   };
