@@ -1,6 +1,6 @@
 // Vendor arbitrage math. Pure functions so they are easy to test.
 
-import type { MarketRow, RecipeData } from './api';
+import type { MarketRow, RecipeData } from './data';
 
 export type ArbMode = 'toAh' | 'toVendor';
 

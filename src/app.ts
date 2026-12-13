@@ -1,6 +1,7 @@
 // Shared app state: which house is selected, and the loaded data for it.
 
 import { fetchHouses, fetchMarket, fetchRecipes, type House, type Market, type RecipeData } from './api';
+import { houseLabel, RULESETS, rulesetName } from './data';
 import { defaultCut, type ProfitOptions } from './profit';
 import { store } from './store';
 
@@ -15,31 +16,11 @@ export interface Ctx {
   usedIn: Map<number, number[]>;
 }
 
+export { houseLabel, RULESETS, rulesetName };
+
 let houses: House[] | null = null;
 let recipes: RecipeData | null = null;
 const markets = new Map<string, Market>();
-
-/**
- * The API labels every house "Normal" and tells the realm rulesets apart only by `grp`.
- * Mapped by matching listing totals against auctionhouse.tk.gg's own ruleset tabs (Dec 2026).
- * Listed in the order the picker shows them.
- */
-export const RULESETS: { grp: number; name: string }[] = [
-  { grp: 2, name: 'Normal' },
-  { grp: 1, name: 'PvP' },
-  { grp: 4, name: 'Roleplay' },
-  { grp: 5, name: 'Roleplay PvP' },
-  { grp: 3, name: 'Hardcore' },
-];
-
-export function rulesetName(h: House): string {
-  return RULESETS.find((r) => r.grp === h.grp)?.name ?? `${h.ruleset_name} ${h.grp}`;
-}
-
-export function houseLabel(h: House): string {
-  const side = h.faction === 'neutral' ? 'Blackwater (neutral)' : h.faction === 'alliance' ? 'Alliance' : 'Horde';
-  return `${h.region.toUpperCase()} · ${rulesetName(h)} · ${side}`;
-}
 
 export function profitOptions(house: House): ProfitOptions {
   const s = store.get().settings;
