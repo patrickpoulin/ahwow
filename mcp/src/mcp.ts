@@ -13,7 +13,8 @@ Prices come as {copper, text}; 10000 copper = 1 gold. Sales counts are estimated
 If you don't know the user's house, ask for their region, realm type and faction, or call list_houses.`;
 
 const house = z.string().describe('Auction house: a key like "us-2-110", or words like "us normal horde", "eu pvp alliance", "us hardcore blackwater".');
-const item = z.string().describe('Item name (exact, or enough to pick out one item) or numeric item id, e.g. "Linen Cloth" or "2589".');
+// Coerced: the schema says string, but clients that still have the old string|number schema may send numbers.
+const item = z.coerce.string().describe('Item name (exact, or enough to pick out one item) or numeric item id, e.g. "Linen Cloth" or "2589".');
 const readOnly = { readOnlyHint: true, openWorldHint: true, idempotentHint: true } as const;
 
 async function run(fn: () => Promise<unknown>) {
