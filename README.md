@@ -34,11 +34,16 @@ Pushes to `main` build and publish to GitHub Pages through `.github/workflows/de
 
 | File | What it does |
 | --- | --- |
-| `src/api.ts` | API client, response types, IndexedDB caching |
+| `src/data.ts` | Response types and decoding, shared with the MCP server |
+| `src/api.ts` | Browser API client with IndexedDB caching |
 | `src/profit.ts` | Crafting cost and profit math (pure, unit tested) |
 | `src/store.ts` | Settings and My recipes in localStorage, plus export/import |
 | `src/views/*` | The pages: Auction Hall, Crafting Profit / My Recipes, Vendor Arbitrage, item, settings |
 | `src/table.ts` | Sortable, paged tables |
+
+## Use it from Claude or ChatGPT
+
+`mcp/` is a small Cloudflare Worker that gives AI assistants the same live prices and profit math: an MCP server for Claude, ChatGPT and the OpenAI API, plus a JSON API for a ChatGPT custom GPT. See [mcp/README.md](mcp/README.md) to deploy and connect it.
 
 ## Credits
 

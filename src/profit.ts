@@ -1,6 +1,6 @@
 // Crafting profit math. Pure functions so they are easy to test.
 
-import type { MarketRow, Recipe, RecipeData } from './api';
+import type { MarketRow, Recipe, RecipeData } from './data';
 
 export type PriceBasis = 'ask' | 'median';
 
