@@ -21,6 +21,7 @@ It uses the same code as the website (`../src/data.ts`, `profit.ts`, `arbitrage.
 | `get_price_history` | `GET /v1/history?house=&item=&range=` | Hourly and daily history, order book, other houses |
 | `top_crafts` | `GET /v1/crafts?house=` | Most profitable crafts right now |
 | `vendor_flips` | `GET /v1/flips?house=&mode=` | Vendor ↔ auction house arbitrage |
+| `search`, `fetch` | | The pair ChatGPT connectors and deep research require: search items (put the house in the query, e.g. `linen cloth us horde`; default US Normal Alliance), then fetch full details by id |
 
 A house can be a key (`us-2-110`) or plain words (`us pvp horde`, `eu hardcore blackwater`). With no ruleset given, Normal is assumed. Items can be a name or an id. Prices come back as `{ "copper": 12345, "text": "1g 23s 45c" }`.
 

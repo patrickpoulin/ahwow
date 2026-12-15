@@ -5,11 +5,11 @@ import { FakeSource } from './fake';
 const src = new FakeSource();
 const get = (path: string) => handle(new Request(`https://example.test${path}`), src);
 
-const mcp = (body: unknown) =>
+const mcp = (body: unknown, accept = 'application/json, text/event-stream') =>
   handle(
     new Request('https://example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { 'content-type': 'application/json', accept },
       body: JSON.stringify(body),
     }),
     src,
@@ -53,7 +53,7 @@ describe('MCP', () => {
     expect(initBody.result.instructions).toMatch(/Blackwater/);
 
     const list = (await (await mcp({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as { result: { tools: { name: string }[] } };
-    expect(list.result.tools.map((t) => t.name)).toEqual(['list_houses', 'find_items', 'get_price', 'get_price_history', 'top_crafts', 'vendor_flips']);
+    expect(list.result.tools.map((t) => t.name)).toEqual(['list_houses', 'find_items', 'get_price', 'get_price_history', 'top_crafts', 'vendor_flips', 'search', 'fetch']);
 
     const call = (await (
       await mcp({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'top_crafts', arguments: { house: 'us horde' } } })
@@ -67,5 +67,29 @@ describe('MCP', () => {
     ).json()) as { result: { content: { text: string }[]; isError?: boolean } };
     expect(call.result.isError).toBe(true);
     expect(call.result.content[0].text).toMatch(/No auction house/);
+  });
+
+  it('accepts clients that send a narrower Accept header', async () => {
+    for (const accept of ['application/json', 'text/event-stream', '*/*', '']) {
+      const res = await mcp({ jsonrpc: '2.0', id: 5, method: 'tools/list' }, accept);
+      expect(res.status, `Accept: ${accept}`).toBe(200);
+      expect(((await res.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(8);
+    }
+  });
+  it('answers GET and DELETE with 405 instead of holding a stream open', async () => {
+    expect((await handle(new Request('https://example.test/mcp'), src)).status).toBe(405);
+    expect((await handle(new Request('https://example.test/mcp', { method: 'DELETE' }), src)).status).toBe(405);
+  });
+  it('offers the search and fetch pair ChatGPT looks for', async () => {
+    const call = async (name: string, args: unknown) =>
+      JSON.parse(
+        ((await (await mcp({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name, arguments: args } })).json()) as { result: { content: { text: string }[] } })
+          .result.content[0].text,
+      );
+    const found = await call('search', { query: 'healing potion us horde' });
+    expect(found.results[0]).toEqual({ id: 'us-2-6:8', title: 'Healing Potion: 5s (US · Normal · Horde)', url: 'https://patrickpoulin.github.io/ahwow/#/item/8' });
+    const doc = await call('fetch', { id: found.results[0].id });
+    expect(doc.title).toBe('Healing Potion at US · Normal · Horde');
+    expect(JSON.parse(doc.text).item.cheapest.text).toBe('5s');
   });
 });

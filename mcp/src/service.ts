@@ -346,3 +346,54 @@ export async function vendorFlips(src: Source, q: FlipQuery) {
     })),
   };
 }
+
+// ---------- search / fetch (the pair ChatGPT connectors and deep research look for) ----------
+
+export const SITE = 'https://patrickpoulin.github.io/ahwow/';
+const DEFAULT_HOUSE = 'us normal alliance';
+
+/** Splits "linen cloth eu pvp horde" into house words and item words. */
+async function splitQuery(src: Source, query: string): Promise<{ house: House; houseGiven: boolean; itemText: string }> {
+  const all = await src.houses();
+  const regions = new Set(all.map((h) => h.region.toLowerCase()));
+  const keys = new Set(all.map((h) => h.key.toLowerCase()));
+  const isHouseWord = (w: string) => keys.has(w) || regions.has(w) || !!RULESET_WORDS[w] || (w.length > 1 && !!FACTIONS[w]);
+  const words = query
+    .toLowerCase()
+    .replace(/role[\s-]?play/g, 'roleplay')
+    .replace(/roleplay[\s-]?pvp|\brp[\s-]?pvp\b/g, 'rppvp')
+    .split(/\s+/)
+    .filter(Boolean);
+  const houseWords = words.filter(isHouseWord);
+  const itemText = words.filter((w) => !isHouseWord(w)).join(' ');
+  const house = await resolveHouse(src, houseWords.length ? houseWords.join(' ') : DEFAULT_HOUSE);
+  return { house, houseGiven: houseWords.length > 0, itemText };
+}
+
+export async function searchDocs(src: Source, query: string) {
+  const { house, itemText } = await splitQuery(src, query ?? '');
+  if (!itemText) return { results: [] };
+  const market = await src.market(house.key);
+  return {
+    results: search(market, itemText)
+      .slice(0, 10)
+      .map((r) => ({
+        id: `${house.key}:${r.id}`,
+        title: `${r.name}: ${price(r.ask)?.text ?? 'not listed'} (${houseLabel(house)})`,
+        url: `${SITE}#/item/${r.id}`,
+      })),
+  };
+}
+
+export async function fetchDoc(src: Source, id: string) {
+  const m = /^([a-z]+-\d+-\d+):(\d+)$/i.exec((id ?? '').trim());
+  if (!m) throw new UserError(`Unknown id "${id}". Ids come from search and look like "us-2-111:2589".`);
+  const history = await getHistory(src, m[1], Number(m[2]), '7d');
+  return {
+    id,
+    title: `${history.item.name} at ${history.house.label}`,
+    text: JSON.stringify(history),
+    url: `${SITE}#/item/${history.item.id}`,
+    metadata: { house: history.house.key, itemId: String(history.item.id) },
+  };
+}

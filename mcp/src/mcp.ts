@@ -3,7 +3,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
-import { findItems, getHistory, getPrice, listHouses, topCrafts, UserError, vendorFlips } from './service';
+import { fetchDoc, findItems, getHistory, getPrice, listHouses, searchDocs, topCrafts, UserError, vendorFlips } from './service';
 import type { Source } from './source';
 
 export const INSTRUCTIONS = `Live auction house prices for World of Warcraft: Forever, from auctionhouse.tk.gg (updated hourly).
@@ -13,7 +13,7 @@ Prices come as {copper, text}; 10000 copper = 1 gold. Sales counts are estimated
 If you don't know the user's house, ask for their region, realm type and faction, or call list_houses.`;
 
 const house = z.string().describe('Auction house: a key like "us-2-110", or words like "us normal horde", "eu pvp alliance", "us hardcore blackwater".');
-const item = z.union([z.string(), z.number()]).describe('Item name (exact, or enough to pick out one item) or numeric item id.');
+const item = z.string().describe('Item name (exact, or enough to pick out one item) or numeric item id, e.g. "Linen Cloth" or "2589".');
 const readOnly = { readOnlyHint: true, openWorldHint: true, idempotentHint: true } as const;
 
 async function run(fn: () => Promise<unknown>) {
@@ -111,11 +111,50 @@ export function buildServer(src: Source): McpServer {
     (args) => run(() => vendorFlips(src, args)),
   );
 
+  // ChatGPT connectors (outside developer mode) and deep research need exactly these two tools.
+  server.registerTool(
+    'search',
+    {
+      title: 'Search auction prices',
+      description:
+        'Search items by name and get current prices. Put the auction house in the query to pick it, e.g. "linen cloth us normal horde"; default is US Normal Alliance. Returns ids for fetch.',
+      inputSchema: { query: z.string().describe('Item name, optionally with region, ruleset and faction.') },
+      annotations: readOnly,
+    },
+    ({ query }) => run(() => searchDocs(src, query)),
+  );
+
+  server.registerTool(
+    'fetch',
+    {
+      title: 'Fetch item market details',
+      description: 'Full market details for an id from search: current price, 7-day history, order book and other houses.',
+      inputSchema: { id: z.string().describe('An id from search, e.g. "us-2-111:2589".') },
+      annotations: readOnly,
+    },
+    ({ id }) => run(() => fetchDoc(src, id)),
+  );
+
   return server;
 }
 
 /** Stateless Streamable HTTP: a fresh server per request, so it runs on any Worker isolate. */
 export async function handleMcp(request: Request, src: Source): Promise<Response> {
+  // Stateless: no server-initiated stream to offer, and no session to delete.
+  if (request.method !== 'POST') {
+    return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }), {
+      status: 405,
+      headers: { allow: 'POST', 'content-type': 'application/json' },
+    });
+  }
+  // The transport insists on "Accept: application/json, text/event-stream". Some clients send
+  // only one (or */*); every reply here is plain JSON anyway, so accept them all.
+  const accept = request.headers.get('accept') ?? '';
+  if (!accept.includes('application/json') || !accept.includes('text/event-stream')) {
+    const headers = new Headers(request.headers);
+    headers.set('accept', 'application/json, text/event-stream');
+    request = new Request(request, { headers });
+  }
   const server = buildServer(src);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);

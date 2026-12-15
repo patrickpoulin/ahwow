@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findItems, getHistory, getPrice, listHouses, resolveHouse, topCrafts, UserError, vendorFlips } from '../src/service';
+import { fetchDoc, findItems, getHistory, getPrice, listHouses, resolveHouse, searchDocs, topCrafts, UserError, vendorFlips } from '../src/service';
 import { gold } from '../src/money';
 import { FakeSource } from './fake';
 
@@ -96,5 +96,23 @@ describe('vendor flips', () => {
   it('only suggests selling to a vendor when Wowhead confirms the price', async () => {
     const r = await vendorFlips(src, { house: 'us alliance', mode: 'toVendor' });
     expect(r.flips.map((f) => [f.name, f.profitPerUnit?.copper])).toEqual([['Copper Bar', 10]]);
+  });
+});
+
+describe('search and fetch', () => {
+  it('defaults to US Normal Alliance and reads the house out of the query', async () => {
+    expect((await searchDocs(src, 'spices')).results[0].id).toBe('us-2-2:7');
+    expect((await searchDocs(src, 'spices eu alliance')).results[0].id).toBe('eu-2-2:7');
+    expect((await searchDocs(src, 'Mild Spices us pvp alliance')).results[0].id).toBe('us-1-2:7');
+  });
+  it('keeps short words in item names', async () => {
+    // "a" and "h" are faction shorthands for house keys, but not inside a search
+    expect((await searchDocs(src, 'a')).results.length).toBeGreaterThan(0);
+  });
+  it('returns nothing for a house with no item words', async () => {
+    expect((await searchDocs(src, 'us horde')).results).toEqual([]);
+  });
+  it('rejects malformed ids', async () => {
+    await expect(fetchDoc(src, 'linen')).rejects.toThrow(/look like/);
   });
 });
