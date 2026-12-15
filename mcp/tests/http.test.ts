@@ -92,4 +92,17 @@ describe('MCP', () => {
     expect(doc.title).toBe('Healing Potion at US · Normal · Horde');
     expect(JSON.parse(doc.text).item.cheapest.text).toBe('5s');
   });
+  it('still accepts numeric item ids from clients with an older tool list', async () => {
+    const res = (await (
+      await mcp({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'get_price', arguments: { house: 'us alliance', item: 7 } } })
+    ).json()) as { result: { content: { text: string }[]; isError?: boolean } };
+    expect(res.result.isError).toBeFalsy();
+    expect(JSON.parse(res.result.content[0].text).item.name).toBe('Mild Spices');
+  });
+  it('advertises item as a plain string', async () => {
+    const list = (await (await mcp({ jsonrpc: '2.0', id: 8, method: 'tools/list' })).json()) as {
+      result: { tools: { name: string; inputSchema: { properties: Record<string, { type: unknown }> } }[] };
+    };
+    expect(list.result.tools.find((t) => t.name === 'get_price')!.inputSchema.properties.item.type).toBe('string');
+  });
 });
