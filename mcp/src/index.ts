@@ -59,6 +59,48 @@ export async function handle(request: Request, src: Source): Promise<Response> {
   }
 }
 
+/** JSON-RPC method names in a request body, for the log. */
+async function rpcMethods(request: Request): Promise<string[] | undefined> {
+  if (request.method !== 'POST') return undefined;
+  try {
+    const body = (await request.clone().json()) as { method?: string } | { method?: string }[];
+    return (Array.isArray(body) ? body : [body]).map((m) => m?.method ?? 'response');
+  } catch {
+    return ['unparseable'];
+  }
+}
+
+/** One log line per request, so connection problems with a client can be seen with `wrangler tail`. */
+async function logged(request: Request, src: Source): Promise<Response> {
+  const started = Date.now();
+  const url = new URL(request.url);
+  const h = request.headers;
+  const entry: Record<string, unknown> = {
+    method: request.method,
+    path: url.pathname + url.search,
+    ua: h.get('user-agent'),
+    accept: h.get('accept'),
+    contentType: h.get('content-type'),
+    protocol: h.get('mcp-protocol-version'),
+    session: h.get('mcp-session-id'),
+    auth: h.has('authorization') ? 'present' : undefined,
+    rpc: await rpcMethods(request),
+  };
+  try {
+    const res = await handle(request, src);
+    entry.status = res.status;
+    if (res.status >= 400 && url.pathname === '/mcp') entry.error = (await res.clone().text()).slice(0, 500);
+    return res;
+  } catch (e) {
+    entry.status = 500;
+    entry.error = String((e as Error)?.stack ?? e).slice(0, 800);
+    return json({ error: 'Internal error' }, 500);
+  } finally {
+    entry.ms = Date.now() - started;
+    console.log(JSON.stringify(entry));
+  }
+}
+
 export default {
-  fetch: (request: Request) => handle(request, live),
+  fetch: (request: Request) => logged(request, live),
 } satisfies ExportedHandler;
