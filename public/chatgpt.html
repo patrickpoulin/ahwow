@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add ahwow to ChatGPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#14161a);--panel:light-dark(#fff,#1c1f25);--ink:light-dark(#1b1e24,#e6e6e6);--muted:light-dark(#5d6573,#9aa2b0);
+--line:light-dark(#dde1e7,#2e333d);--gold:light-dark(#b9830f,#e8b53a);--goldbg:light-dark(#fbefd2,#2b2412);--deep:light-dark(#1d2128,#0d0f12);--pos:light-dark(#188553,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{margin:0 0 6px;font-size:17px}
+p{margin:0 0 12px;max-width:68ch}
+code{font:500 0.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--deep);color:#eef0f3;border-bottom:4px solid var(--gold)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:28px;color:#eef0f3}
+.coin{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e8b53a;color:#402a00;font:700 17px Georgia,serif;box-shadow:inset 0 -3px 0 #b9830f,inset 0 2px 0 #f7d77d}
+.hero p{color:#c3c8d1;font-size:17px}
+.urlbox{display:flex;gap:8px;align-items:stretch;margin:22px 0 10px;background:#1c1f25;border:1px solid #3a404b;border-radius:10px;padding:6px 6px 6px 14px}
+.urlbox code{flex:1;align-self:center;color:#f3d27a;font-size:15px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#e8b53a;color:#2a1c00;cursor:pointer}
+button:hover{background:#f1c457}
+button:focus-visible,a:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+.small{font-size:14px;color:#9aa2b0}
+/* mock form */
+.mock{background:#fff;color:#0d0d0d;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.mock header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #ececec;font-weight:600}
+.mock header span{color:#8e8e8e;font-weight:400}
+.mock .body{padding:18px 20px;display:grid;gap:14px}
+.f label{display:block;font-size:13px;color:#5d5d5d;margin-bottom:5px}
+.f div{border:1px solid #d9d9d9;border-radius:10px;padding:10px 12px;font-size:15px;color:#0d0d0d}
+.f .hl{border:2px solid #e8b53a;background:#fffaf0}
+.radio{display:flex;flex-wrap:wrap;gap:8px}
+.radio span{border:1px solid #d9d9d9;border-radius:999px;padding:6px 12px;font-size:14px;color:#5d5d5d}
+.radio .on{border:2px solid #e8b53a;background:#fffaf0;color:#0d0d0d;font-weight:600}
+.warn{display:flex;gap:10px;align-items:flex-start;font-size:14px;background:#f7f7f8;border-radius:10px;padding:10px 12px}
+.tick{flex:none;width:18px;height:18px;border-radius:4px;background:#0d0d0d;color:#fff;display:grid;place-items:center;font-size:12px;margin-top:2px}
+.mock footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #ececec}
+.mock footer span{border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600}
+.mock .ghost{border:1px solid #d9d9d9}.mock .go{background:#0d0d0d;color:#fff}
+.caption{font-size:13px;color:#9aa2b0;margin-top:10px}
+/* needs */
+.needs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){.needs{grid-template-columns:minmax(0,1fr)}}
+.needs div{border-top:3px solid var(--gold);padding-top:14px}
+.needs p{color:var(--muted);margin:0}
+/* steps */
+.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:light-dark(#fff,#2a1c00);font:700 20px Georgia,serif}
+.steps p{margin:0;color:var(--muted)}
+.steps b,.steps strong{color:var(--ink)}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.prompts{display:grid;gap:10px;margin-top:16px}
+.prompt{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px}
+.prompt span{flex:1}
+.prompt button{background:transparent;color:var(--gold);border:1px solid var(--line)}
+.prompt button:hover{background:var(--goldbg)}
+.houses{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.houses span{background:var(--goldbg);border-radius:999px;padding:5px 12px;font-size:14px}
+.tools{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.tools td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.tools td:first-child{width:38%;padding-right:12px}
+.trouble{display:grid;gap:18px;margin-top:20px}
+.trouble div{padding-left:16px;border-left:3px solid var(--line)}
+.trouble p{margin:0;color:var(--muted)}
+footer.site{font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer.site p{max-width:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./" style="text-decoration:none"><span class="coin">g</span> ahwow</a>
+      <h1>Add ahwow to ChatGPT</h1>
+      <p>Ask ChatGPT what to craft, flip or sell, and it answers with live World of Warcraft: Forever auction house prices for your realm. Setup takes about two minutes, with no account, sign-in or API key.</p>
+      <div class="urlbox"><code id="url">https://ahwow-mcp.loucheproductions.workers.dev/mcp</code><button id="copyurl" type="button">Copy URL</button></div>
+      <p class="small">This is the only thing you need to paste. Prices refresh every hour.</p>
+    </div>
+    <div>
+      <div class="mock" aria-label="Example of ChatGPT's Add custom MCP server form, filled in for ahwow">
+        <header>Add custom MCP server <span>×</span></header>
+        <div class="body">
+          <div class="f"><label>Name</label><div class="hl">ahwow</div></div>
+          <div class="f"><label>Description (optional)</label><div>Live WoW: Forever auction house prices</div></div>
+          <div class="f"><label>Server URL</label><div class="hl"><code>https://ahwow-mcp.loucheproductions.workers.dev/mcp</code></div></div>
+          <div class="f"><label>Authentication</label><div class="radio" style="border:0;padding:0"><span>OAuth</span><span class="on">No authentication</span></div></div>
+          <div class="warn"><span class="tick">✓</span><span>I understand and want to continue</span></div>
+        </div>
+        <footer><span class="ghost">Cancel</span><span class="go">Create</span></footer>
+      </div>
+      <p class="caption">What to fill in. ChatGPT's wording and layout may differ a little from this sketch.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Before you start</h2>
+    <div class="needs">
+      <div><h3>ChatGPT on the web</h3><p>Add it at <a href="https://chatgpt.com">chatgpt.com</a> in a browser. The phone apps can't add custom servers.</p></div>
+      <div><h3>A paid ChatGPT plan</h3><p>Custom MCP servers are for paid plans (Plus, Pro, Business, Enterprise, Edu). On a work or school account, an admin may need to allow them.</p></div>
+      <div><h3>Nothing else</h3><p>ahwow is free and read-only. It only looks up prices, so it never changes anything and plans limited to read-only tools work fine.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Set it up</h2>
+    <ol class="steps">
+      <li><div><h3>Open Plugins</h3><p>In ChatGPT on the web, click <b>Plugins</b> in the left sidebar, or go to <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>.</p></div></li>
+      <li><div><h3>Add a custom server</h3><p>Click <b>+</b> (or <b>Add</b>) at the top right, then <b>Add custom MCP server</b>.</p></div></li>
+      <li><div><h3>Fill in the form</h3><p>Name it <b>ahwow</b>. Paste the server URL from the top of this page into <b>Server URL</b>, and make sure it ends in <code>/mcp</code>.</p></div></li>
+      <li><div><h3>Choose No authentication</h3><p>ahwow has no login, so pick <b>No authentication</b>. Read the warning, then tick <b>I understand and want to continue</b>.</p></div></li>
+      <li><div><h3>Create and install</h3><p>Click <b>Create</b> (it may say <b>Create as a plugin</b>). ChatGPT lists the tools it found, such as <code>get_price</code> and <code>top_crafts</code>. Click <b>Install</b>. ahwow now shows under <b>Installed</b>.</p></div></li>
+      <li><div><h3>Use it in a new chat</h3><p>Start a new chat, type <b>@</b>, pick <b>ahwow</b>, then ask your question.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try asking</h2>
+      <p>ChatGPT mixes ahwow's live prices with what it knows about the game, such as quests, recipes and zones, so you can ask bigger questions than a price check.</p>
+      <p>Say which auction house you play on. It's your region, realm type and faction, and realms of the same type share one house.</p>
+      <div class="houses"><span>us normal alliance</span><span>eu pvp horde</span><span>us hardcore blackwater</span></div>
+      <div class="prompts" id="prompts"></div>
+    </div>
+    <div>
+      <h2>What it can look up</h2>
+      <table class="tools">
+        <tbody id="tools"></tbody>
+      </table>
+      <p class="small" style="margin-top:12px;color:var(--muted)">Alliance and Horde houses take a 5% cut, and Blackwater (neutral) takes 15%. Sales counts are estimates, so treat them as a floor.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>If your menus look different</h2>
+      <p>Some accounts still have the older <b>Developer mode</b> setup instead of a Plugins page. The steps are close:</p>
+      <ol class="steps" style="margin-top:8px">
+        <li><div><p>Open <b>Settings</b>, then <b>Apps</b> (or <b>Apps &amp; Connectors</b>), then <b>Advanced settings</b>, and turn on <b>Developer mode</b>.</p></div></li>
+        <li><div><p>Click <b>Create app</b>. Use the same name, URL and <b>No authentication</b>, tick <b>I trust this application</b>, and click <b>Create</b>.</p></div></li>
+        <li><div><p>In a new chat, open the <b>+</b> menu, choose <b>Developer mode</b>, and turn on <b>ahwow</b>.</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Troubleshooting</h2>
+      <div class="trouble">
+        <div><h3>No Add custom MCP server option</h3><p>Check that you're on chatgpt.com in a browser and on a paid plan. On a work account, ask your workspace admin.</p></div>
+        <div><h3>It can't connect</h3><p>Copy the URL again with the button above. It must start with <code>https://</code> and end with <code>/mcp</code>, with no spaces.</p></div>
+        <div><h3>ChatGPT answers without real prices</h3><p>Start a new chat and pick ahwow with <b>@</b>, or say "use the ahwow get_price tool".</p></div>
+        <div><h3>New tools don't show up</h3><p>Open ahwow on the Plugins page and click <b>Refresh</b>, then start a new chat.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band site">
+  <div class="wrap">
+    <p>Using Claude instead? Go to Settings, then Connectors, then <b>Add custom connector</b>, and paste the same URL. The ahwow website is at <a href="./">patrickpoulin.github.io/ahwow</a>, and the source is on <a href="https://github.com/patrickpoulin/ahwow/tree/main/mcp">GitHub</a>.</p>
+    <p>Prices from <a href="https://auctionhouse.tk.gg/">auctionhouse.tk.gg</a>, derived from Blizzard's Battle.net API. Not affiliated with Blizzard Entertainment or OpenAI.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const prompts = [
+    "@ahwow What's the most profitable craft on US Normal Alliance right now?",
+    "@ahwow Is Arcanite Bar going up or down this week on EU PvP Horde?",
+    "@ahwow What can I buy from a vendor and resell at the AH?",
+    "@ahwow Price check: Black Lotus, US Hardcore Blackwater",
+    "Use @ahwow and find the cheapest Craftsman's Writ to complete where the quest turn in is in Kalimdor.",
+    "Use @ahwow to price the mats for every Craftsman's Writ I could do as a blacksmith, cheapest first.",
+    "Use @ahwow: I have 20 Thorium Bars. Is it better to sell them or craft something with them?",
+    "Use @ahwow to tell me which bags sell for the most over their crafting cost on US PvP Horde."
+  ];
+  const tools = [
+    ["Price check", "Current price and listings for any item"],
+    ["Price history", "Hourly and daily trends, plus other houses"],
+    ["Top crafts", "The most profitable recipes right now"],
+    ["Vendor flips", "Vendor items that sell for more on the AH, and the reverse"],
+    ["Find items", "Items matching a name, with prices"],
+    ["List houses", "Every auction house and its cut"]
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  document.getElementById('prompts').innerHTML = prompts.map((p, i) =>
+    `<div class="prompt"><span>${esc(p)}</span><button type="button" data-i="${i}">Copy</button></div>`).join('');
+  document.getElementById('tools').innerHTML = tools.map(([a, b]) =>
+    `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+
+  const copy = async (text, btn) => {
+    const old = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  };
+  document.getElementById('copyurl').addEventListener('click', e =>
+    copy(document.getElementById('url').textContent, e.currentTarget));
+  document.getElementById('prompts').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) copy(prompts[+b.dataset.i], b);
+  });
+}
+</script>
+</body>
+</html>

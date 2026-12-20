@@ -43,7 +43,7 @@ Pushes to `main` build and publish to GitHub Pages through `.github/workflows/de
 
 ## Use it from Claude or ChatGPT
 
-`mcp/` is a small Cloudflare Worker that gives AI assistants the same live prices and profit math: an MCP server for Claude, ChatGPT and the OpenAI API, plus a JSON API for a ChatGPT custom GPT. See [mcp/README.md](mcp/README.md) to deploy and connect it.
+`mcp/` is a small Cloudflare Worker that gives AI assistants the same live prices and profit math: an MCP server for Claude, ChatGPT and the OpenAI API, plus a JSON API for a ChatGPT custom GPT. See [mcp/README.md](mcp/README.md) to deploy and connect it. For players, [patrickpoulin.github.io/ahwow/chatgpt.html](https://patrickpoulin.github.io/ahwow/chatgpt.html) walks through adding it to ChatGPT.
 
 ## Credits
 
