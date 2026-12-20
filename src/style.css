@@ -57,10 +57,18 @@ nav { display: flex; flex-wrap: wrap; gap: 4px; }
 nav a { padding: 6px 10px; border-radius: 6px; color: var(--muted); }
 nav a.on, nav a:hover { color: var(--text); background: var(--panel2); text-decoration: none; }
 #status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#menu { display: none; }
 @media (max-width: 760px) {
   header { gap: 6px 12px; padding: 8px 12px; }
-  nav { order: 3; width: 100%; gap: 2px; }
-  nav a { padding: 8px 9px; }
+  #menu {
+    display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); color: var(--text); font: inherit; font-weight: 600;
+  }
+  #status { order: 4; width: 100%; margin-left: 0; }
+  nav { display: none; order: 3; width: 100%; flex-direction: column; gap: 2px; padding: 4px 0 6px; border-top: 1px solid var(--line); }
+  header.open nav { display: flex; }
+  header.open #menu span[aria-hidden] { display: inline-block; transform: rotate(180deg); }
+  nav a { padding: 12px 10px; font-size: 16px; }
 }
 
 main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }

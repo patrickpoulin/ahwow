@@ -22,8 +22,30 @@ function route(): Route {
   return { name: 'market' };
 }
 
+const header = document.querySelector<HTMLElement>('header')!;
+const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+
+function setMenu(open: boolean) {
+  header.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+document.querySelector('nav')!.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('a')) setMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setMenu(false);
+});
+
 function setNav(r: Route) {
-  document.querySelectorAll<HTMLAnchorElement>('nav a').forEach((a) => a.classList.toggle('on', a.dataset.route === r.name));
+  let current = 'Menu';
+  document.querySelectorAll<HTMLAnchorElement>('nav a').forEach((a) => {
+    const on = a.dataset.route === r.name;
+    a.classList.toggle('on', on);
+    if (on) current = a.textContent ?? current;
+  });
+  document.querySelector('#menu-label')!.textContent = current;
+  setMenu(false);
 }
 
 function showStatus(ctx: Ctx | null) {
